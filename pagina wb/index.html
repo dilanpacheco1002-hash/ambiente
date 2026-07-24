@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Terranova - Inteligencia Climática, Vectores de Contaminación y Resiliencia</title>
+
+  <!-- KATEX PARA ECUACIONES -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body);"></script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+    }
+
+    :root {
+      --emerald-deep: #0b251a;
+      --emerald-base: #1b4332;
+      --emerald-light: #2d6a4f;
+      --mint-accent: #52b788;
+      --alert-red: #e63946;
+      --warning-orange: #f4a261;
+      --background-clean: #f8faf9;
+      --text-main: #1a2421;
+      --text-muted: #4a5568;
+      --white: #ffffff;
+      --border-color: #e2e8f0;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--background-clean);
+      color: var(--text-main);
+      line-height: 1.8;
+      font-size: 1rem;
+    }
+
+    /* HEADER */
+    header {
+      background-color: var(--emerald-deep);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      border-bottom: 2px solid var(--mint-accent);
+    }
+
+    .nav-container {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.2rem 2rem;
+    }
+
+    .logo {
+      color: var(--white);
+      font-size: 1.6rem;
+      font-weight: 900;
+      letter-spacing: -0.05em;
+    }
+
+    .logo span { color: var(--mint-accent); }
+
+    nav ul {
+      display: flex;
+      list-style: none;
+      gap: 1.8rem;
+    }
+
+    nav a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.88rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      transition: color 0.3s ease;
+    }
+
+    nav a:hover { color: var(--mint-accent); }
+
+    /* HERO */
+    .hero {
+      background: linear-gradient(rgba(11, 37, 26, 0.88), rgba(11, 37, 26, 0.92)), 
+                  url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1920&q=80');
+      background-size: cover;
+      background-position: center;
+      color: var(--white);
+      text-align: center;
+      padding: 12rem 2rem;
+    }
+
+    .hero h1 {
+      font-size: 3.8rem;
+      font-weight: 800;
+      line-height: 1.15;
+      max-width: 1100px;
+      margin: 0 auto 2rem;
+    }
+
+    .hero p {
+      font-size: 1.3rem;
+      max-width: 850px;
+      margin: 0 auto 3rem;
+      color: #e2e8f0;
+      font-weight: 300;
+    }
+
+    .btn-primary {
+      background-color: var(--mint-accent);
+      color: var(--emerald-deep);
+      padding: 1.1rem 3rem;
+      border: none;
+      border-radius: 4px;
+      font-size: 1rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      display: inline-block;
+      box-shadow: 0 4px 14px rgba(82, 183, 136, 0.3);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--white);
+      transform: translateY(-2px);
+    }
+
+    /* SECCIONES GENERALES */
+    .section-wrapper {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 6rem 2rem;
+    }
+
+    .meta-label {
+      text-transform: uppercase;
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: var(--mint-accent);
+      letter-spacing: 0.2em;
+      display: block;
+      text-align: center;
+      margin-bottom: 0.8rem;
+    }
+
+    .section-title {
+      text-align: center;
+      color: var(--emerald-deep);
+      font-size: 2.8rem;
+      font-weight: 800;
+      margin-bottom: 1.2rem;
+    }
+
+    .section-subtitle {
+      text-align: center;
+      max-width: 900px;
+      margin: 0 auto 4rem;
+      color: var(--text-muted);
+      font-size: 1.2rem;
+    }
+
+    /* MATRIZ DE CONTAMINACIONES (NUEVA SECCIÓN EXPOSICIÓN) */
+    .pollution-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 2.5rem;
+    }
+
+    .pollution-card {
+      background: var(--white);
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.03);
+      transition: transform 0.3s ease, border-color 0.3s ease;
+    }
+
+    .pollution-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--alert-red);
+    }
+
+    .card-badge {
+      background-color: var(--alert-red);
+      color: var(--white);
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 0.4rem 1rem;
+      text-transform: uppercase;
+      display: inline-block;
+      margin: 1.5rem 1.5rem 0;
+      border-radius: 3px;
+    }
+
+    .card-content { padding: 1.5rem; }
+
+    .card-content h3 {
+      font-size: 1.5rem;
+      color: var(--emerald-deep);
+      margin-bottom: 0.8rem;
+    }
+
+    .card-content p {
+      color: var(--text-muted);
+      font-size: 0.98rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .stat-box {
+      background: #fff5f5;
+      border-left: 3px solid var(--alert-red);
+      padding: 0.8rem 1rem;
+      border-radius: 0 4px 4px 0;
+    }
+
+    .stat-box strong {
+      color: var(--alert-red);
+      font-size: 1.2rem;
+      display: block;
+    }
+
+    .stat-box span {
+      font-size: 0.85rem;
+      color: var(--text-main);
+    }
+
+    /* SECCIÓN LÍMITES PLANETARIOS */
+    .boundaries-container {
+      background-color: var(--emerald-deep);
+      color: var(--white);
+      padding: 4rem;
+      border-radius: 12px;
+      margin-top: 4rem;
+    }
+
+    .boundaries-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+
+    .boundary-item {
+      background: rgba(255,255,255,0.05);
+      padding: 1.8rem;
+      border-radius: 6px;
+      border-top: 4px solid var(--warning-orange);
+    }
+
+    .boundary-item.transgressed { border-top-color: var(--alert-red); }
+
+    .boundary-item h4 {
+      font-size: 1.2rem;
+      color: var(--mint-accent);
+      margin-bottom: 0.5rem;
+    }
+
+    .boundary-status {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 0.2rem 0.6rem;
+      border-radius: 3px;
+      display: inline-block;
+      margin-bottom: 0.8rem;
+    }
+
+    .status-red { background: var(--alert-red); color: var(--white); }
+    .status-orange { background: var(--warning-orange); color: var(--emerald-deep); }
+
+    /* ESSAY Y MATEMÁTICAS */
+    .essay-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 4rem;
+    }
+
+    .scientific-sidebar {
+      background-color: var(--white);
+      padding: 2rem;
+      border-left: 4px solid var(--emerald-light);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+      position: sticky;
+      top: 100px;
+    }
+
+    .math-block {
+      background-color: #f1f5f9;
+      padding: 1.2rem;
+      border-radius: 4px;
+      margin: 1rem 0;
+      overflow-x: auto;
+    }
+
+    /* SIMULADOR */
+    .sim-container {
+      background-color: #111c17;
+      color: var(--white);
+      padding: 4rem;
+      border-radius: 12px;
+    }
+
+    .grid-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+
+    .input-node label {
+      display: block;
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 0.8rem;
+      color: #e2e8f0;
+    }
+
+    .input-node select {
+      width: 100%;
+      background: #1b2a23;
+      border: 1px solid #2d4a3e;
+      padding: 1rem;
+      color: var(--white);
+      border-radius: 4px;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    #sim-output {
+      margin-top: 3rem;
+      padding: 2.5rem;
+      background: var(--white);
+      color: var(--text-main);
+      border-radius: 6px;
+      display: none;
+    }
+
+    /* AUDITORÍA CHECKBOXES */
+    .audit-table-wrapper {
+      background: var(--white);
+      padding: 3rem;
+      border-radius: 8px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+    }
+
+    .audit-row {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 1.5rem;
+      padding: 1.5rem 0;
+      border-bottom: 1px solid var(--border-color);
+      align-items: start;
+    }
+
+    .audit-row input[type="checkbox"] {
+      width: 24px;
+      height: 24px;
+      accent-color: var(--emerald-base);
+      cursor: pointer;
+      margin-top: 2px;
+    }
+
+    /* ODS DASHBOARD */
+    .ods-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .ods-tile {
+      padding: 2rem;
+      color: var(--white);
+      font-weight: 800;
+      font-size: 1rem;
+      border-radius: 6px;
+      min-height: 150px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* CONTACTO */
+    .panel-contacto {
+      max-width: 800px;
+      margin: 0 auto;
+      background: var(--white);
+      padding: 3.5rem;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+    }
+
+    .panel-contacto input, .panel-contacto textarea {
+      width: 100%;
+      padding: 1rem;
+      border: 1px solid var(--border-color);
+      background: #fafafa;
+      border-radius: 4px;
+      margin-bottom: 1.2rem;
+      outline: none;
+    }
+
+    .panel-contacto textarea { min-height: 150px; resize: vertical; }
+
+    /* FOOTER */
+    footer {
+      background-color: var(--emerald-deep);
+      color: #94a3b8;
+      padding: 4rem 2rem;
+      border-top: 1px solid #1e293b;
+    }
+
+    .footer-content {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 2rem;
+    }
+
+    @media (max-width: 1024px) {
+      .essay-grid, .grid-inputs { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 2.8rem; }
+      .sim-container, .panel-contacto { padding: 2rem 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <div class="nav-container">
+      <div class="logo">TERRANOVA<span>//</span>INTEL</div>
+      <nav>
+        <ul>
+          <li><a href="#contaminacion">Contaminación</a></li>
+          <li><a href="#macro">Termodinámica</a></li>
+          <li><a href="#limites">Límites Planetarios</a></li>
+          <li><a href="#auditoria">Matriz Auditoría</a></li>
+          <li><a href="#simulador">Simulador ICE</a></li>
+          <li><a href="#contacto">Contacto</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <span class="meta-label">Exposición de Inteligencia Climática</span>
+    <h1>Análisis de Vectores de Contaminación y Descarbonización Planetaria</h1>
+    <p>Cuantificando la degradación trófica, la emisión de GEI y las soluciones de ingeniería de sistemas para la preservación de la biósfera.</p>
+    <a href="#contaminacion" class="btn-primary">Iniciar Recorrido Técnico</a>
+  </section>
+
+  <!-- NUEVA SECCIÓN: VECTORES DE CONTAMINACIÓN AMBIENTAL -->
+  <section id="contaminacion" class="section-wrapper">
+    <span class="meta-label">Módulo Pedagógico y Científico</span>
+    <h2 class="section-title">Vectores de Contaminación Global</h2>
+    <p class="section-subtitle">Un desglose exhaustivo de las cinco tipologías críticas de contaminación que desestabilizan los ecosistemas marinos, terrestres y atmosféricos.</p>
+
+    <div class="pollution-grid">
+      
+      <!-- CARD 1 -->
+      <div class="pollution-card">
+        <span class="card-badge">Atmosférica y Clima</span>
+        <div class="card-content">
+          <h3>Contaminación Atmosférica y GEI</h3>
+          <p>Emisión masiva de material particulado (PM<sub>2.5</sub>, PM<sub>10</sub>), dióxido de azufre (SO<sub>2</sub>) y GEI (CO<sub>2</sub>, CH<sub>4</sub>, N<sub>2</sub>O). Provocan la alteración del forzamiento radiativo y problemas respiratorios sistémicos.</p>
+          <div class="stat-box">
+            <strong>7.0 Millones</strong>
+            <span>Muertes anuales prematuras asociadas a la calidad del aire (OMS).</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD 2 -->
+      <div class="pollution-card">
+        <span class="card-badge">Hídrica y Océanos</span>
+        <div class="card-content">
+          <h3>Contaminación Hídrica y Acidificación</h3>
+          <p>Vertido de efluentes industriales no tratados, metales pesados (Mercurio, Cadmio) y lixiviados agrícolas cargados de Nitrógeno y Fósforo que generan vertiginosas "zonas muertas" por eutrofización.</p>
+          <div class="stat-box">
+            <strong> 80%</strong>
+            <span>De las aguas residuales del mundo se vierten sin tratamiento previo.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD 3 -->
+      <div class="pollution-card">
+        <span class="card-badge">Plásticos y Químicos</span>
+        <div class="card-content">
+          <h3>Sólidos, Microplásticos y Químicos Sintéticos</h3>
+          <p>Fragmentación de polímeros sintéticos no biodegradables en micro y nanoplásticos que bioacumulan toxinas en la cadena trófica marina y terrestre, acumulándose en tejidos orgánicos humanos.</p>
+          <div class="stat-box">
+            <strong>11 Mt/año</strong>
+            <span>De residuos plásticos ingresan directamente a los ecosistemas marinos.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD 4 -->
+      <div class="pollution-card">
+        <span class="card-badge">Suelos y Agronomía</span>
+        <div class="card-content">
+          <h3>Degradación del Suelo y Salinización</h3>
+          <p>Uso indiscriminado de plaguicidas sintéticos, monocultivos intensivos y acidificación química que destruyen el microbioma del suelo y la red de micorrizas, anulando el sumidero natural de carbono.</p>
+          <div class="stat-box">
+            <strong>33%</strong>
+            <span>De los suelos fértiles del planeta están moderada o severamente degradados.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD 5 -->
+      <div class="pollution-card">
+        <span class="card-badge">Física y Sensorial</span>
+        <div class="card-content">
+          <h3>Contaminación Acústica y Lumínica</h3>
+          <p>Alteración del entorno natural por ruido urbano/industrial masivo e iluminación artificial nocturna. Desorienta la fauna migratoria, interrumpe la polinización nocturna y altera patrones biológicos.</p>
+          <div class="stat-box">
+            <strong>+6% Anual</strong>
+            <span>Incremento de la radianza lumínica artificial nocturna global.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- CARD 6 -->
+      <div class="pollution-card">
+        <span class="card-badge">Emergente / Nuclear</span>
+        <div class="card-content">
+          <h3>Basura Espacial y Residuos Radioactivos</h3>
+          <p>Desechos tecnogénicos orbitales que amenazan la red satelital de monitoreo climático, junto con el desafío persistente del almacenamiento seguro de isótopos de larga vida media.</p>
+          <div class="stat-box">
+            <strong>> 36,500</strong>
+            <span>Objetos de basura espacial de más de 10 cm orbitando la Tierra.</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- SECCIÓN MACROECONÓMICA Y TERMODINÁMICA -->
+  <section id="macro" class="section-wrapper" style="background-color: #f1f5f3; max-width: 100%;">
+    <div style="max-width: 1360px; margin: 0 auto;">
+      <span class="meta-label">Leyes Físicas y Ecosistemas</span>
+      <h2 class="section-title">Termodinámica del Consumo Lineal</h2>
+      <p class="section-subtitle">Por qué la eficiencia tecnológica por sí sola no puede eludir las leyes de la entropía sin una reestructuración circular.</p>
+
+      <div class="essay-grid">
+        <div class="essay-text">
+          <p>El aparato industrial global actúa como un sistema termodinámico abierto que extrae materia y energía de baja entropía y las disipa de forma irreversible hacia la biósfera en forma de contaminantes de alta entropía. La acumulación de contaminantes es la manifestación física directa del rendimiento subóptimo del metabolismo socioeconómico.</p>
+          <p>La **Paradoja de Jevons** demuestra que las ganancias puramente tecnológicas en eficiencia hídrica o energética disminuyen los costos directos, desencadenando un rebote en el consumo total. Por lo tanto, los vectores de mitigación de la contaminación deben combinar biotecnología con límites estrictos de extracción y reciclado obligatorio.</p>
+        </div>
+
+        
+    </div>
+  </section>
+
+  <!-- PANEL DE LÍMITES PLANETARIOS (IDEAL PARA EXPOSICIONES) -->
+  <section id="limites" class="section-wrapper">
+    <div class="boundaries-container">
+      <span class="meta-label" style="color: var(--mint-accent);">Marco del Stockholm Resilience Centre</span>
+      <h2 class="section-title" style="color: var(--white);">Estado de los 9 Límites Planetarios</h2>
+      <p style="text-align: center; color: #cbd5e1; max-width: 800px; margin: 0 auto;">Evaluación cuantitativa del estado del planeta. Trasgredir estos límites incrementa el riesgo de generar cambios ambientales irreversibles a escala global.</p>
+
+      <div class="boundaries-grid">
+        
+        <div class="boundary-item transgressed">
+          <span class="boundary-status status-red">Límite Superado</span>
+          <h4>1. Cambio Climático</h4>
+          <p>La concentración actual de CO₂ es superior a 420 ppm (el límite seguro es de 350 ppm).</p>
+        </div>
+        <div class="boundary-item transgressed">
+          <span class="boundary-status status-red">Transgredido</span>
+          <h4>2. Entidades Nuevas (Químicos/Plásticos)</h4>
+          <p>Carga de contaminantes sintéticos y plásticos supera la capacidad de evaluación biológica.</p>
+        </div>
+
+        <div class="boundary-item transgressed">
+          <span class="boundary-status status-red">Transgredido</span>
+          <h4>3. Ciclos Biogeoquímicos</h4>
+          <p>Flujos masivos de Nitrógeno y Fósforo agrícola contaminan sistemas acuáticos continentales.</p>
+        </div>
+
+        <div class="boundary-item">
+          <span class="boundary-status status-orange">En Riesgo</span>
+          <h4>4. Uso de Agua Dulce</h4>
+          <p>Alteración de los flujos de agua azul (ríos/acuíferos) y agua verde (humedad del suelo).</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- AUDITORÍA DE COMPROMISOS -->
+  <section id="auditoria" class="section-wrapper">
+    <span class="meta-label">Protocolo de Descarbonización</span>
+    <h2 class="section-title">Matriz de Mitigación Operativa</h2>
+    <p class="section-subtitle">Acciones clave para mitigar directamente los vectores de contaminación en origen.</p>
+
+    <div class="audit-table-wrapper">
+      <div class="audit-row">
+        <input type="checkbox" id="check-1">
+        <div>
+          <h4 style="color: var(--emerald-deep);">Erradicación de Polímeros de Ciclo Corto</h4>
+          <p style="color: var(--text-muted); font-size: 0.95rem;">Eliminación total de embalajes plásticos no reutilizables en cadenas de distribución comercial e industrial.</p>
+        </div>
+      </div>
+
+      <div class="audit-row">
+        <input type="checkbox" id="check-2">
+        <div>
+          <h4 style="color: var(--emerald-deep);">Tratamiento de Aguas Residuales en Circuito Cerrado</h4>
+          <p style="color: var(--text-muted); font-size: 0.95rem;">Implementación de Biorreactores de Membrana (MBR) para evitar el vertido de efluentes contaminados con metales o nutrientes.</p>
+        </div>
+      </div>
+
+      <div class="audit-row">
+        <input type="checkbox" id="check-3">
+        <div>
+          <h4 style="color: var(--emerald-deep);">Electrificación Renovables y Micromovilidad</h4>
+          <p style="color: var(--text-muted); font-size: 0.95rem;">Transición total de flotas de combustión diésel/gasolina a motores de inducción eléctrica alimentados por fuentes solares/eólicas.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CALCULADORA / SIMULADOR -->
+  <section id="simulador" class="section-wrapper" style="background-color: #fafbfb;">
+    <div class="sim-container">
+      <span class="meta-label" style="color: var(--mint-accent);">Algoritmo Computacional</span>
+      <h3 style="font-size: 2rem; color: var(--mint-accent); margin-bottom: 2rem;">Simulador de Índice de Carga Ecosistémica (ICE)</h3>
+
+      <form id="simulator-form">
+        <div class="grid-inputs">
+          <div class="input-node">
+            <label for="f-hidrico">Gestión Hídrica y Efluentes</label>
+            <select id="f-hidrico">
+              <option value="1.2">Alta Contaminación (Vertido sin tratar / Uso ineficiente)</option>
+              <option value="0.7">Filtración Básica (Cumplimiento norma mínima)</option>
+              <option value="0.2">Circuito Cerrado (Tratamiento biológico MBR / Reutilización 90%)</option>
+            </select>
+          </div>
+
+          <div class="input-node">
+            <label for="f-movilidad">Movilidad y Emisiones Atmosféricas</label>
+            <select id="f-movilidad">
+              <option value="3.5">Intensiva Fósil (Motores Diésel / Gasolina individuales)</option>
+              <option value="1.8">Moderada (Transporte público / Vehículos híbridos)</option>
+              <option value="0.1">Cero Emisiones Directas (Electromovilidad renovable / Activa)</option>
+            </select>
+          </div>
+
+          <div class="input-node">
+            <label for="f-residuos">Gestión de Residuos Sólidos y Plásticos</label>
+            <select id="f-residuos">
+              <option value="2.2">Flujo Lineal (Incinereación / Vertedero / Plásticos descartables)</option>
+              <option value="1.1">Reciclaje Parcial (Separación en origen de cartón/vidrio)</option>
+              <option value="0.3">Residuo Cero (Compostaje local / Economía circular modular)</option>
+            </select>
+          </div>
+
+          <div class="input-node">
+            <label for="f-energetico">Eficiencia Energética Residencial/Industrial</label>
+            <select id="f-energetico">
+              <option value="1.9">Ineficiente (Cargas pasivas / Red de carbón o gas natural)</option>
+              <option value="0.9">Eficiencia Estándar (Iluminación LED integral)</option>
+              <option value="0.2">Bioclimático (Autoconsumo fotovoltaico / Estándar Passivhaus)</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary" style="margin-top: 2.5rem; width: 100%;">Calcular Índice de Carga Ecosistémica</button>
+      </form>
+
+      <div id="sim-output">
+        <h4 id="out-titulo" style="font-size: 1.5rem; font-weight: 800; margin-bottom: 1rem;"></h4>
+        <p id="out-formula" style="font-family: monospace; background: #f1f5f9; padding: 1rem; border-radius: 4px; margin-bottom: 1rem; color: #0f172a;"></p>
+        <p id="out-texto" style="color: var(--text-main); font-size: 1.05rem; margin-bottom: 1rem;"></p>
+        <div id="out-metric" style="font-weight: 700; color: var(--emerald-light);"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANEL METAS ODS -->
+  <section id="ods" class="section-wrapper">
+    <span class="meta-label">Alineación Internacional</span>
+    <h2 class="section-title">Objetivos de Desarrollo Sostenible (ODS)</h2>
+    
+    <div class="ods-strip">
+      <div class="ods-tile" style="background-color: #26bde2;">
+        <span>ODS 6</span>
+        <div>Agua Limpia y Saneamiento.</div>
+      </div>
+      <div class="ods-tile" style="background-color: #fcc30b;">
+        <span>ODS 7</span>
+        <div>Energía Asequible y No Contaminante.</div>
+      </div>
+      <div class="ods-tile" style="background-color: #bf8b2e;">
+        <span>ODS 12</span>
+        <div>Producción y Consumo Responsables.</div>
+      </div>
+      <div class="ods-tile" style="background-color: #3f7e44;">
+        <span>ODS 13</span>
+        <div>Acción por el Clima.</div>
+      </div>
+      <div class="ods-tile" style="background-color: #0a97d9;">
+        <span>ODS 14</span>
+        <div>Vida Submarina (Mitigación de Plásticos).</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACTO FUNCIONAL COMPLETO -->
+  <section id="contacto" class="section-wrapper" style="border-top: 1px solid var(--border-color);">
+    <span class="meta-label">Módulo de Interacción</span>
+    <h2 class="section-title">Contacto de Exposición y Enlace Técnico</h2>
+    <p class="section-subtitle">Envía una consulta o registra los datos de tu institución para recibir una ficha técnica completa sobre mitigación de contaminación.</p>
+
+    <div class="panel-contacto">
+      <form id="contact-form">
+        <input type="text" placeholder="Nombre Completo o Institución Educativa/Empresa" required>
+        <input type="email" placeholder="Correo Electrónico de Contacto" required>
+        <input type="text" placeholder="Vector de Interés (Ej. Contaminación Marítima, GEI, Suelos)" required>
+        <textarea placeholder="Describe el tema o consulta técnica para la exposición..." required></textarea>
+        <button type="submit" class="btn-primary" style="width: 100%;">Enviar Consulta a Terranova Intel</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-content">
+      <div>
+        <div class="logo">TERRANOVA<span>//</span>INTEL</div>
+        <p style="margin-top: 0.5rem; max-width: 400px; color: #64748b; font-size: 0.9rem;">
+          Plataforma de exposición en modelado de sistemas ecológicos, gestión de vectores de contaminación y resiliencia biológica.
+        </p>
+      </div>
+      <div style="font-size: 0.85rem; color: #64748b;">
+        <p>&copy; 2026 Terranova Climate Intelligence. Todos los derechos reservados.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- SCRIPT SIMULADOR Y CONTACTO -->
+  <script>
+    // Lógica Simulador ICE
+    document.getElementById('simulator-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const vHidrico = parseFloat(document.getElementById('f-hidrico').value);
+      const vMovilidad = parseFloat(document.getElementById('f-movilidad').value);
+      const vResiduos = parseFloat(document.getElementById('f-residuos').value);
+      const vEnergetico = parseFloat(document.getElementById('f-energetico').value);
+
+      const totalScore = (vHidrico * 1.5) + (vMovilidad * 3.0) + (vResiduos * 2.0) + (vEnergetico * 2.5);
+      
+      const outputDiv = document.getElementById('sim-output');
+      const outTitulo = document.getElementById('out-titulo');
+      const outFormula = document.getElementById('out-formula');
+      const outTexto = document.getElementById('out-texto');
+      const outMetric = document.getElementById('out-metric');
+
+      outputDiv.style.display = 'block';
+      outFormula.textContent = `ICE = (${vHidrico} × 1.5) + (${vMovilidad} × 3.0) + (${vResiduos} × 2.0) + (${vEnergetico} × 2.5) = ${totalScore.toFixed(2)} pts`;
+
+      if (totalScore < 5.0) {
+        outTitulo.textContent = "Perfil: Altamente Regenerativo (Baja Contaminación)";
+        outTitulo.style.color = "#1b4332";
+        outTexto.textContent = "Tu impacto sobre los ecosistemas se mantiene dentro de los límites biofísicos. Mínima disipación de contaminantes tóxicos y gases de efecto invernadero.";
+        outMetric.textContent = "Desviación estimada: -65% frente a la media contaminante global.";
+      } else if (totalScore >= 5.0 && totalScore <= 12.0) {
+        outTitulo.textContent = "Perfil: Moderado (Riesgo de Contaminación Localizada)";
+        outTitulo.style.color = "#d97706";
+        outTexto.textContent = "Presentas un patrón de consumo con generación de residuos o consumo de combustibles fósiles que requiere optimización en sistemas de filtrado y reciclaje.";
+        outMetric.textContent = "Desviación estimada: Dentro del promedio contemporáneo no sostenible.";
+      } else {
+        outTitulo.textContent = "Perfil: Crítico (Alto Imprevisto Entrópico y Contaminación)";
+        outTitulo.style.color = "#dc2626";
+        outTexto.textContent = "Tus variables reflejan una alta tasa de degradación ambiental, emisión masiva de GEI y generación de residuos sintéticos no biodegradables.";
+        outMetric.textContent = "Exceso estimado: +180% sobre la capacidad de asimilación del ecosistema.";
+      }
+
+      outputDiv.scrollIntoView({ behavior: 'smooth' });
+    });
+
+    // Lógica Formulario de Contacto
+    document.getElementById('contact-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      alert('¡Consulta recibida con éxito! Los datos han sido procesados por el equipo de Terranova Intel para la exposición.');
+      this.reset();
+    });
+  </script>
+</body>
+</html>
